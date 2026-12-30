@@ -483,9 +483,10 @@ impl<'a> PrimitiveBlockParser<'a> {
         while let Some((field, wire_type)) = wire.next_tag()? {
             match (field, wire_type) {
                 (1, ProtoWireType::LengthDelimited) => packed_ids = wire.read_packed_sint64()?,
-                (9, ProtoWireType::LengthDelimited) => packed_lats = wire.read_packed_sint64()?,
-                (10, ProtoWireType::LengthDelimited) => packed_lons = wire.read_packed_sint64()?,
-                (11, ProtoWireType::LengthDelimited) => keys_vals = wire.read_packed_int32()?,
+                // osmformat.proto DenseNodes: lat = 8, lon = 9, keys_vals = 10
+                (8, ProtoWireType::LengthDelimited) => packed_lats = wire.read_packed_sint64()?,
+                (9, ProtoWireType::LengthDelimited) => packed_lons = wire.read_packed_sint64()?,
+                (10, ProtoWireType::LengthDelimited) => keys_vals = wire.read_packed_int32()?,
                 (_, wt) => wire.skip_field(wt)?,
             }
         }
